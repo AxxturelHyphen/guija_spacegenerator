@@ -1,0 +1,38 @@
+{
+  "communities": {
+    "0": [
+      "page",
+      "page_metadata"
+    ],
+    "1": [
+      "page_getavailablekineticfonts",
+      "page_kinetictypepage"
+    ]
+  },
+  "cohesion": {
+    "0": 1.0,
+    "1": 1.0
+  },
+  "gods": [
+    {
+      "id": "page_kinetictypepage",
+      "label": "KineticTypePage()",
+      "degree": 2
+    },
+    {
+      "id": "page_getavailablekineticfonts",
+      "label": "getAvailableKineticFonts()",
+      "degree": 2
+    },
+    {
+      "id": "page_metadata",
+      "label": "metadata",
+      "degree": 1
+    }
+  ],
+  "surprises": [],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}

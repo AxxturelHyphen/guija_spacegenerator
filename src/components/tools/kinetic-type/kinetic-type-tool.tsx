@@ -14,7 +14,6 @@ import {
   generateSvgSnippet,
 } from "@/lib/kinetic-type/export"
 import {
-  KINETIC_FONT_OPTIONS,
   loadKineticFonts,
 } from "@/lib/kinetic-type/fonts"
 import {
@@ -34,17 +33,20 @@ type KineticTypeToolProps = {
 }
 
 export function KineticTypeTool({ availableFontFiles = [] }: KineticTypeToolProps) {
-  const [settings, setSettings] = useState<KineticSettings>(DEFAULT_SETTINGS)
-  const [currentFrame, setCurrentFrame] = useState(DEFAULT_SETTINGS.startFrame)
-  const [isPlaying, setIsPlaying] = useState(true)
-  const [fontResults, setFontResults] = useState<Record<string, KineticFontLoadResult>>({})
-  const [savedPresets, setSavedPresets] = useState<SavedKineticPreset[]>([])
+  const [actualFps, setActualFps] = useState(0)
   const [componentName, setComponentName] = useState("KineticTypeAnimation")
-  const [jsonDraft, setJsonDraft] = useState(settingsToJson(DEFAULT_SETTINGS))
+  const [currentFrame, setCurrentFrame] = useState(DEFAULT_SETTINGS.startFrame)
   const [error, setError] = useState<string | null>(null)
-  const [status, setStatus] = useState<string | null>(null)
-  const [isExporting, setIsExporting] = useState(false)
   const [exportProgress, setExportProgress] = useState<ExportProgress | null>(null)
+  const [fontResults, setFontResults] = useState<Record<string, KineticFontLoadResult>>({})
+  const [isAdvancedOpen, setIsAdvancedOpen] = useState(false)
+  const [isExporting, setIsExporting] = useState(false)
+  const [isExportOpen, setIsExportOpen] = useState(false)
+  const [isPlaying, setIsPlaying] = useState(true)
+  const [jsonDraft, setJsonDraft] = useState(settingsToJson(DEFAULT_SETTINGS))
+  const [savedPresets, setSavedPresets] = useState<SavedKineticPreset[]>([])
+  const [settings, setSettings] = useState<KineticSettings>(DEFAULT_SETTINGS)
+  const [status, setStatus] = useState<string | null>(null)
 
   useEffect(() => {
     setSavedPresets(loadSavedPresets())
@@ -192,12 +194,24 @@ export function KineticTypeTool({ availableFontFiles = [] }: KineticTypeToolProp
   )
 
   return (
-    <main className="flex h-screen min-h-[720px] w-full overflow-hidden bg-[#171514] text-[#dfdad5]">
+    <main className="relative h-screen min-h-[560px] w-full overflow-hidden bg-[#0d0d0c] text-[#dfdad5]">
+      <KineticTypeCanvas
+        currentFrame={currentFrame}
+        isPlaying={isPlaying}
+        onFpsChange={setActualFps}
+        onFrameChange={setFrame}
+        settings={settings}
+      />
+
       <KineticTypeControls
+        actualFps={actualFps}
         currentFrame={currentFrame}
         fontResults={fontResults}
+        isAdvancedOpen={isAdvancedOpen}
         isPlaying={isPlaying}
+        onAdvancedOpenChange={setIsAdvancedOpen}
         onApplyPreset={applyPreset}
+        onExportOpen={() => setIsExportOpen(true)}
         onFrameChange={(frame) => {
           setIsPlaying(false)
           setFrame(frame)
@@ -209,36 +223,16 @@ export function KineticTypeTool({ availableFontFiles = [] }: KineticTypeToolProp
         settings={settings}
       />
 
-      <section className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center justify-between gap-4 border-b border-white/12 bg-[#171514] px-4 py-3">
-          <div className="min-w-0">
-            <p className="truncate font-mono text-[0.68rem] uppercase text-[#b6ab9c]">
-              {settings.scene} / {settings.width}x{settings.height} / {settings.fps}fps
-            </p>
-          </div>
-          <div className="flex items-center gap-2 font-mono text-[0.68rem] uppercase text-[#b6ab9c]">
-            <span className="h-2 w-2 bg-[#39ff88]" />
-            <span>{isPlaying ? "Playing" : "Paused"}</span>
-            <span>Frame {currentFrame}</span>
-          </div>
-        </div>
-
-        <KineticTypeCanvas
-          currentFrame={currentFrame}
-          isPlaying={isPlaying}
-          onFrameChange={setFrame}
-          settings={settings}
-        />
-      </section>
-
       <ExportPanel
         componentCode={componentCode}
         componentName={componentName}
         error={error}
         exportProgress={exportProgress}
         isExporting={isExporting}
+        isOpen={isExportOpen}
         jsonPreset={jsonDraft}
         missingFonts={missingFonts}
+        onClose={() => setIsExportOpen(false)}
         onComponentNameChange={setComponentName}
         onCopyComponent={() => void copyText(componentCode, "Copied component code.")}
         onCopyJson={() => void copyText(settingsToJson(settings), "Copied preset JSON.")}
@@ -264,8 +258,10 @@ export function KineticTypeTool({ availableFontFiles = [] }: KineticTypeToolProp
         onImportJson={importJson}
         onLoadSavedPreset={loadLocalPreset}
         onSaveLocalPreset={saveLocalPreset}
+        onSettingsChange={updateSettings}
         onSvgCopy={() => void copyText(svgSnippet, "Copied SVG snippet.")}
         savedPresets={savedPresets}
+        settings={settings}
         status={status}
         svgSnippet={svgSnippet}
         transparent={settings.transparent}
@@ -295,7 +291,7 @@ function withAspectSize(settings: Partial<KineticSettings>): Partial<KineticSett
 }
 
 function sceneColorDefaults(scene: KineticSettings["scene"]): Partial<KineticSettings> {
-  if (scene === "OutlineField" || scene === "WireWave" || scene === "BarsAndLabels" || scene === "GlitchSlices") {
+  if (scene === "OutlineField" || scene === "WireWave" || scene === "BarsAndLabels" || scene === "GlitchSlices" || scene === "OrbitHalo") {
     return {
       background: "#050505",
       foreground: "#f8f8f5",
@@ -305,7 +301,7 @@ function sceneColorDefaults(scene: KineticSettings["scene"]): Partial<KineticSet
   if (scene === "RoughCrash") {
     return {
       background: "#efb92f",
-      foreground: "#f8f8f5",
+      foreground: "#050505",
     }
   }
 

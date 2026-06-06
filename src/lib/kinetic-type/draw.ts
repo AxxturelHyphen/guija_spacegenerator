@@ -2,14 +2,16 @@ import { fontStackForCanvas } from "./fonts"
 import {
   clamp,
   currentPhrase,
+  easeInOutBack,
+  easeInOutQuint,
   easeOutBack,
-  easeOutCubic,
   hashSeed,
   lerp,
   mulberry32,
   randomBetween,
   segmentIndex,
   segmentProgress,
+  smoothstep,
   splitTextLines,
   splitTextWords,
   wrap,
@@ -125,7 +127,7 @@ function createDrawState(settings: KineticSettings, frame: number): DrawState {
     height: settings.height,
     phrase: currentPhrase(settings, frame).toUpperCase(),
     progress: segmentProgress(settings, frame),
-    rand: mulberry32(hashSeed(settings.seed, settings.scene, segment, frame)),
+    rand: mulberry32(hashSeed(settings.seed, settings.scene, segment)),
     segment,
     time: frame / settings.fps,
     width: settings.width,
@@ -249,24 +251,36 @@ function renderTextBlock(
 }
 
 function drawMatchCutHuge(ctx: CanvasRenderingContext2D, settings: KineticSettings, state: DrawState) {
-  const word = state.phrase
-  const snap = state.progress < 0.18 ? lerp(1.42, 0.96, easeOutCubic(state.progress / 0.18)) : 1
+  const word = state.phrase.split(/\s+/)[0] ?? state.phrase
+  const snapIn = state.progress < 0.22 ? easeInOutQuint(state.progress / 0.22) : 1
+  const snapOut = state.progress > 0.82 ? easeInOutQuint((state.progress - 0.82) / 0.18) : 0
+  const snap = lerp(1.62, 0.96, snapIn) + snapOut * 0.22
   const jitterRand = mulberry32(hashSeed(settings.seed, "match", state.segment))
-  const hScale = 0.64 + (settings.complexity / 10) * 0.16
-  const x = state.width / 2 + randomBetween(jitterRand, -0.035, 0.035) * state.width
-  const y = state.height / 2 + randomBetween(jitterRand, -0.04, 0.04) * state.height
-  const size = fittedFontSize(ctx, settings, word, state.width * 1.28, state.height * 0.86, settings.fontSize * snap * 1.8, hScale)
+  const hScale = 0.52 + (settings.complexity / 10) * 0.24
+  const x = state.width / 2 + randomBetween(jitterRand, -0.08, 0.08) * state.width
+  const y = state.height / 2 + randomBetween(jitterRand, -0.09, 0.09) * state.height
+  const size = fittedFontSize(ctx, settings, word, state.width * 1.72, state.height * 1.08, settings.fontSize * snap * 2.35, hScale)
 
   ctx.fillStyle = state.fg
   ctx.strokeStyle = state.fg
-  drawCenteredScaledText(ctx, settings, word, x, y, size * snap, hScale, "fill")
-
-  if (settings.complexity > 5) {
-    ctx.globalAlpha = 0.16
-    ctx.lineWidth = Math.max(1, settings.strokeWidth)
-    drawCenteredScaledText(ctx, settings, word, x, y + size * 0.62, size * snap, hScale, "stroke")
+  ctx.lineWidth = Math.max(0.5, settings.strokeWidth)
+  if (settings.strokeWidth > 0) {
+    ctx.globalAlpha = 0.28
+    drawCenteredScaledText(ctx, settings, word, x, y + size * 0.52, size * snap, hScale, "stroke")
     ctx.globalAlpha = 1
   }
+  drawCenteredScaledText(ctx, settings, word, x, y, size * snap, hScale, "fill")
+
+  const labelCount = Math.max(2, Math.round(settings.complexity))
+  setFont(ctx, settings, Math.max(8, state.height * 0.018), "800")
+  ctx.globalAlpha = 0.72
+  for (let index = 0; index < labelCount; index += 1) {
+    const yLine = lerp(state.height * 0.08, state.height * 0.92, index / Math.max(1, labelCount - 1))
+    const side = index % 2 === 0 ? state.width * 0.04 : state.width * 0.96
+    ctx.textAlign = index % 2 === 0 ? "left" : "right"
+    ctx.fillText(`${String(state.segment).padStart(2, "0")} / ${word}`, side, yLine)
+  }
+  ctx.globalAlpha = 1
 }
 
 function drawGiantCrop(ctx: CanvasRenderingContext2D, settings: KineticSettings, state: DrawState) {
@@ -296,30 +310,46 @@ function drawGiantCrop(ctx: CanvasRenderingContext2D, settings: KineticSettings,
 
 function drawRepeatedGrid(ctx: CanvasRenderingContext2D, settings: KineticSettings, state: DrawState) {
   const word = state.words[wrap(state.segment, state.words.length)] ?? state.phrase
-  const rows = Math.max(1, Math.round(settings.rows + settings.complexity * 0.45))
-  const columns = Math.max(1, Math.round(settings.columns + settings.complexity * 0.35))
+  const rows = Math.max(2, Math.round(settings.rows + settings.complexity * 0.75))
+  const columns = Math.max(2, Math.round(settings.columns + settings.complexity * 0.55))
   const cellW = state.width / columns
   const cellH = state.height / rows
-  const phase = state.time * settings.speed * 0.55
+  const phase = state.time * settings.speed * 1.1
+  const diagonal = Math.sin(state.time * settings.speed * 0.45) * cellW
 
   ctx.strokeStyle = state.fg
   ctx.fillStyle = state.fg
-  ctx.lineWidth = Math.max(0.4, settings.strokeWidth)
+  ctx.lineWidth = Math.max(0.55, settings.strokeWidth)
+  ctx.textBaseline = "middle"
 
-  for (let row = 0; row < rows; row += 1) {
-    const rowScale = 0.55 + ((row + state.segment) % 4) * 0.18 + settings.complexity * 0.015
-    const size = Math.min(cellH * 0.86, settings.fontSize * rowScale)
-    const xOffset = Math.sin(phase + row * 0.8) * cellW * 0.34
+  for (let row = -1; row <= rows; row += 1) {
+    const rowScale = 0.78 + ((row + state.segment + settings.seed) % 5) * 0.16
+    const size = Math.min(cellH * 1.12, settings.fontSize * (0.2 + rowScale * 0.28))
+    const xOffset = Math.sin(phase + row * 0.72) * cellW * (0.24 + settings.complexity * 0.035)
+    const y = row * cellH + cellH / 2 + Math.sin(phase * 0.7 + row) * cellH * 0.1
 
     setFont(ctx, settings, size, "800")
 
-    for (let column = 0; column < columns; column += 1) {
-      const x = column * cellW + cellW / 2 + xOffset
-      const y = row * cellH + cellH / 2
-      const alpha = 0.28 + ((row + column) % 3) * 0.14
+    for (let column = -1; column <= columns; column += 1) {
+      const x = column * cellW + cellW / 2 + xOffset + diagonal * ((row % 3) - 1)
+      const alpha = 0.14 + ((Math.abs(row) + column + state.segment) % 5) * 0.13
       ctx.globalAlpha = alpha
-      drawTrackedText(ctx, word, wrapCanvasX(x, state.width), y, settings.letterSpacing, "stroke")
+      ctx.save()
+      ctx.translate(x, y)
+      ctx.rotate(Math.sin(phase + row * 0.4 + column * 0.2) * 0.035)
+      drawTrackedText(ctx, word, 0, 0, settings.letterSpacing, "stroke")
+      ctx.restore()
     }
+  }
+
+  ctx.globalAlpha = 0.18
+  ctx.lineWidth = Math.max(1, settings.strokeWidth * 0.5)
+  for (let row = 0; row <= rows; row += 1) {
+    const y = row * cellH + Math.sin(phase + row) * 6
+    ctx.beginPath()
+    ctx.moveTo(0, y)
+    ctx.lineTo(state.width, y)
+    ctx.stroke()
   }
 
   ctx.globalAlpha = 1
@@ -353,7 +383,7 @@ function drawOutlineField(ctx: CanvasRenderingContext2D, settings: KineticSettin
 
 function drawRibbonFlag(ctx: CanvasRenderingContext2D, settings: KineticSettings, state: DrawState) {
   const stripeCount = clamp(Math.round(3 + (settings.complexity / 10) * 4), 3, 7)
-  const bandHeight = state.height * 0.06
+  const bandHeight = state.height * (0.055 + settings.strokeWidth * 0.002)
   const centerY = state.height * 0.5
   const amplitude = state.height * (0.08 + settings.complexity * 0.012)
   const waveLength = state.width * 0.8
@@ -364,6 +394,9 @@ function drawRibbonFlag(ctx: CanvasRenderingContext2D, settings: KineticSettings
 
   ctx.save()
   ctx.lineCap = "butt"
+  ctx.beginPath()
+  ctx.rect(0, state.height * 0.16, state.width, state.height * 0.68)
+  ctx.clip()
 
   for (let stripe = 0; stripe < stripeCount; stripe += 1) {
     const offsetY = (stripe - (stripeCount - 1) / 2) * bandHeight * 0.98
@@ -381,14 +414,31 @@ function drawRibbonFlag(ctx: CanvasRenderingContext2D, settings: KineticSettings
     ctx.stroke()
   }
 
+  ctx.globalAlpha = 0.2
+  ctx.strokeStyle = "#050505"
+  ctx.lineWidth = Math.max(1, settings.strokeWidth)
+  for (let stripe = 0; stripe <= stripeCount; stripe += 1) {
+    const offsetY = (stripe - stripeCount / 2) * bandHeight
+    ctx.beginPath()
+    for (let step = 0; step <= 120; step += 1) {
+      const x = lerp(xStart, xEnd, step / 120)
+      const y = centerY + offsetY + Math.sin(x / waveLength * Math.PI * 2 + phase) * amplitude
+      if (step === 0) ctx.moveTo(x, y)
+      else ctx.lineTo(x, y)
+    }
+    ctx.stroke()
+  }
+  ctx.globalAlpha = 1
+
   for (let stripe = 0; stripe < stripeCount; stripe += 1) {
     const offsetY = (stripe - (stripeCount - 1) / 2) * bandHeight * 0.98
     const textColor = stripe % 3 === 1 ? "#050505" : "#f8f8f5"
     ctx.fillStyle = textColor
     setFont(ctx, settings, Math.max(14, Math.min(bandHeight * 0.58, settings.fontSize * 0.38)), "900")
 
-    for (let unit = -1; unit < 9; unit += 1) {
-      const x = unit * state.width * 0.2 + ((phase * 60) % (state.width * 0.2))
+    const repeatWidth = Math.max(120, state.width / Math.max(3, settings.columns))
+    for (let unit = -1; unit < settings.columns + 3; unit += 1) {
+      const x = unit * repeatWidth + ((phase * 48) % repeatWidth)
       const y = centerY + offsetY + Math.sin(x / waveLength * Math.PI * 2 + phase + stripe * 0.18) * amplitude
       const tangent = Math.cos(x / waveLength * Math.PI * 2 + phase + stripe * 0.18) * amplitude * (Math.PI * 2 / waveLength)
       ctx.save()
@@ -449,7 +499,7 @@ function drawRoughCrash(ctx: CanvasRenderingContext2D, settings: KineticSettings
   const centerY = state.height / 2
   const burstRand = mulberry32(hashSeed(settings.seed, "rough", state.segment))
   const snap = state.progress < 0.28 ? easeOutBack(state.progress / 0.28) : 1
-  const rays = Math.round(18 + settings.complexity * 5)
+  const rays = Math.round(18 + settings.rows + settings.columns + settings.complexity * 4)
 
   ctx.save()
   ctx.translate(centerX, centerY)
@@ -485,10 +535,11 @@ function drawRoughCrash(ctx: CanvasRenderingContext2D, settings: KineticSettings
   ctx.fillStyle = state.fg
 
   for (let pass = 0; pass < 6; pass += 1) {
-    const jitter = mulberry32(hashSeed(settings.seed, "rough-pass", state.segment, pass, state.frame))
+    const jitter = mulberry32(hashSeed(settings.seed, "rough-pass", state.segment, pass))
     ctx.globalAlpha = pass === 0 ? 1 : 0.26
-    const dx = randomBetween(jitter, -settings.complexity, settings.complexity)
-    const dy = randomBetween(jitter, -settings.complexity, settings.complexity)
+    const pulse = state.progress < 0.24 ? easeOutBack(state.progress / 0.24) : 1
+    const dx = randomBetween(jitter, -settings.complexity, settings.complexity) * pulse
+    const dy = randomBetween(jitter, -settings.complexity, settings.complexity) * pulse
     ctx.save()
     ctx.translate(dx, dy)
     renderTextBlock(ctx, settings, lines, centerX, centerY, state.width * 0.78, state.height * 0.7, "both", 0.78)
@@ -500,7 +551,7 @@ function drawRoughCrash(ctx: CanvasRenderingContext2D, settings: KineticSettings
   ctx.strokeStyle = settings.transparent ? "rgba(255,255,255,0.72)" : state.bg
   ctx.lineWidth = Math.max(1.5, settings.strokeWidth)
 
-  for (let index = 0; index < 20 + settings.complexity * 4; index += 1) {
+  for (let index = 0; index < 16 + settings.columns + settings.complexity * 4; index += 1) {
     const x = randomBetween(crackRand, state.width * 0.24, state.width * 0.76)
     const y = randomBetween(crackRand, state.height * 0.22, state.height * 0.78)
     ctx.beginPath()
@@ -539,7 +590,7 @@ function drawGlitchSlices(ctx: CanvasRenderingContext2D, settings: KineticSettin
   renderTextBlock(sourceCtx, settings, lines, state.width / 2, state.height / 2, state.width * 0.82, state.height * 0.72, "fill", 0.72)
 
   const sliceRand = mulberry32(hashSeed(settings.seed, "glitch", state.segment, Math.floor(state.frame / 2)))
-  const slices = Math.round(10 + settings.complexity * 3)
+  const slices = Math.round(8 + settings.rows + settings.complexity * 2.4)
 
   ctx.save()
   ctx.globalCompositeOperation = "source-over"
@@ -547,17 +598,22 @@ function drawGlitchSlices(ctx: CanvasRenderingContext2D, settings: KineticSettin
   for (let index = 0; index < slices; index += 1) {
     const y = Math.floor((index / slices) * state.height)
     const h = Math.ceil(state.height / slices + randomBetween(sliceRand, 0, state.height * 0.02))
-    const shift = Math.round(randomBetween(sliceRand, -1, 1) * settings.complexity * 7 * (state.progress < 0.18 ? 2 : 1))
-    ctx.globalAlpha = 0.9
+    const gate = state.progress < 0.2 || state.progress > 0.78 ? 1.8 : 0.6
+    const shift = Math.round(randomBetween(sliceRand, -1, 1) * settings.complexity * settings.columns * 0.9 * gate)
+    ctx.globalAlpha = 0.84 + (index % 3) * 0.05
     ctx.drawImage(source, 0, y, state.width, h, shift, y, state.width, h)
   }
 
   if (settings.complexity > 4) {
-    ctx.globalAlpha = 0.45
     ctx.globalCompositeOperation = "screen"
+    ctx.globalAlpha = 0.5
+    ctx.fillStyle = "#f4472f"
+    ctx.fillRect(0, 0, state.width, state.height)
+    ctx.globalCompositeOperation = "multiply"
     ctx.drawImage(source, -settings.complexity * 2, 0)
-    ctx.globalAlpha = 0.28
-    ctx.drawImage(source, settings.complexity * 3, 0)
+    ctx.globalCompositeOperation = "screen"
+    ctx.globalAlpha = 0.38
+    ctx.drawImage(source, settings.complexity * 3.5, 0)
   }
 
   ctx.restore()
@@ -595,17 +651,18 @@ function drawSplitShutter(ctx: CanvasRenderingContext2D, settings: KineticSettin
   )
 
   const vertical = (state.segment + settings.seed) % 2 === 0
-  const shutters = Math.max(4, Math.round(settings.columns + settings.complexity))
-  const open = Math.sin(state.progress * Math.PI)
+  const shutters = Math.max(4, Math.round((vertical ? settings.columns : settings.rows) + settings.complexity))
+  const open = settings.easyEase ? easeInOutBack(Math.sin(state.progress * Math.PI)) : Math.sin(state.progress * Math.PI)
+  const bladeAlpha = smoothstep(0.05, 0.9, open)
 
   for (let index = 0; index < shutters; index += 1) {
-    const offset = (index - (shutters - 1) / 2) * open * (vertical ? state.width : state.height) * 0.035
+    const offset = (index - (shutters - 1) / 2) * open * (vertical ? state.width : state.height) * 0.045
 
     if (vertical) {
       const sw = Math.ceil(state.width / shutters)
       const sx = index * sw
       ctx.drawImage(source, sx, 0, sw, state.height, sx + offset, 0, sw, state.height)
-      ctx.globalAlpha = 0.24
+      ctx.globalAlpha = 0.12 + bladeAlpha * 0.22
       ctx.fillStyle = state.fg
       ctx.fillRect(sx + offset, 0, Math.max(1, settings.strokeWidth), state.height)
       ctx.globalAlpha = 1
@@ -613,7 +670,7 @@ function drawSplitShutter(ctx: CanvasRenderingContext2D, settings: KineticSettin
       const sh = Math.ceil(state.height / shutters)
       const sy = index * sh
       ctx.drawImage(source, 0, sy, state.width, sh, 0, sy + offset, state.width, sh)
-      ctx.globalAlpha = 0.24
+      ctx.globalAlpha = 0.12 + bladeAlpha * 0.22
       ctx.fillStyle = state.fg
       ctx.fillRect(0, sy + offset, state.width, Math.max(1, settings.strokeWidth))
       ctx.globalAlpha = 1
@@ -624,52 +681,61 @@ function drawSplitShutter(ctx: CanvasRenderingContext2D, settings: KineticSettin
 function drawOrbitHalo(ctx: CanvasRenderingContext2D, settings: KineticSettings, state: DrawState) {
   const centerX = state.width / 2
   const centerY = state.height / 2
-  const radius = Math.min(state.width, state.height) * (0.24 + settings.complexity * 0.012)
-  const rings = Math.max(2, Math.round(2 + settings.complexity / 3))
+  const baseRadius = Math.min(state.width, state.height) * (0.13 + settings.complexity * 0.012)
+  const rings = Math.max(3, Math.round(2 + settings.complexity / 1.8))
 
   ctx.strokeStyle = state.fg
   ctx.fillStyle = state.fg
   ctx.lineWidth = Math.max(0.8, settings.strokeWidth)
 
   for (let ring = 0; ring < rings; ring += 1) {
+    const radius = baseRadius + ring * Math.min(state.width, state.height) * 0.055
     ctx.beginPath()
-    ctx.globalAlpha = 0.16 + ring * 0.1
-    ctx.ellipse(centerX, centerY, radius + ring * 34, radius * 0.58 + ring * 18, state.time * 0.08 + ring * 0.4, 0, Math.PI * 2)
+    ctx.globalAlpha = lerp(0.28, 0.06, ring / Math.max(1, rings - 1))
+    ctx.ellipse(centerX, centerY, radius * 1.38, radius * 0.68, state.time * 0.08 + ring * 0.42, 0, Math.PI * 2)
     ctx.stroke()
   }
 
-  const units = Math.max(8, settings.columns + Math.round(settings.complexity * 1.6))
-  setFont(ctx, settings, Math.max(13, settings.fontSize * 0.16), "800")
+  const units = Math.max(10, settings.columns + Math.round(settings.complexity * 2.4))
 
-  for (let index = 0; index < units; index += 1) {
-    const word = state.words[index % state.words.length] ?? state.phrase
-    const angle = (index / units) * Math.PI * 2 + state.time * settings.speed * 0.8
-    const localRadius = radius + Math.sin(state.time + index) * 18
-    const x = centerX + Math.cos(angle) * localRadius
-    const y = centerY + Math.sin(angle) * localRadius * 0.72
+  for (let ring = 0; ring < rings; ring += 1) {
+    const ringUnits = units + ring * Math.max(1, Math.round(settings.rows / 2))
+    const radius = baseRadius + ring * Math.min(state.width, state.height) * 0.055
+    setFont(ctx, settings, Math.max(10, settings.fontSize * (0.1 + ring * 0.012)), "800")
 
-    ctx.save()
-    ctx.globalAlpha = 0.82
-    ctx.translate(x, y)
-    ctx.rotate(angle + Math.PI / 2)
-    drawTrackedText(ctx, word, 0, 0, Math.max(0, settings.letterSpacing * 0.2), "stroke")
-    ctx.restore()
+    for (let index = 0; index < ringUnits; index += 1) {
+      const word = state.words[(index + ring) % state.words.length] ?? state.phrase
+      const angle = (index / ringUnits) * Math.PI * 2 + state.time * settings.speed * (0.42 + ring * 0.08) * (ring % 2 === 0 ? 1 : -1)
+      const depth = (Math.sin(angle + ring) + 1) / 2
+      const localRadius = radius * (1 + depth * 0.34)
+      const x = centerX + Math.cos(angle) * localRadius * 1.4
+      const y = centerY + Math.sin(angle) * localRadius * 0.68
+
+      ctx.save()
+      ctx.globalAlpha = lerp(0.22, 0.92, depth) * lerp(1, 0.45, ring / rings)
+      ctx.translate(x, y)
+      ctx.rotate(angle + Math.PI / 2)
+      ctx.scale(lerp(0.62, 1.28, depth), lerp(0.62, 1.28, depth))
+      drawTrackedText(ctx, word, 0, 0, Math.max(0, settings.letterSpacing * 0.2), depth > 0.55 ? "fill" : "stroke")
+      ctx.restore()
+    }
   }
 
   ctx.globalAlpha = 1
-  renderTextBlock(ctx, settings, [state.phrase], centerX, centerY, state.width * 0.48, state.height * 0.24, "fill", 0.68)
+  ctx.lineWidth = Math.max(1, settings.strokeWidth)
+  renderTextBlock(ctx, settings, [state.phrase], centerX, centerY, state.width * 0.56, state.height * 0.3, "fill", 0.62)
 }
 
 function drawBarsAndLabels(ctx: CanvasRenderingContext2D, settings: KineticSettings, state: DrawState) {
   const rand = mulberry32(hashSeed(settings.seed, "bars", state.segment))
   const words = state.words.length > 0 ? state.words : ["PRIVATE", "LINK"]
-  const barCount = Math.max(4, Math.round(4 + settings.complexity * 0.7))
+  const barCount = Math.max(4, Math.round(settings.rows * 0.55 + settings.complexity * 0.8))
 
   ctx.strokeStyle = state.fg
   ctx.lineWidth = Math.max(0.7, settings.strokeWidth * 0.7)
   ctx.globalAlpha = 0.32
 
-  for (let line = 0; line < 18 + settings.complexity * 5; line += 1) {
+  for (let line = 0; line < 12 + settings.columns + settings.complexity * 5; line += 1) {
     ctx.beginPath()
     const startX = randomBetween(rand, state.width * 0.05, state.width * 0.95)
     const startY = randomBetween(rand, state.height * 0.12, state.height * 0.88)
@@ -700,7 +766,7 @@ function drawBarsAndLabels(ctx: CanvasRenderingContext2D, settings: KineticSetti
   setFont(ctx, settings, Math.max(12, settings.fontSize * 0.14), "900")
   ctx.fillStyle = state.fg
 
-  for (let index = 0; index < words.length + 12; index += 1) {
+  for (let index = 0; index < words.length + settings.columns + 8; index += 1) {
     const itemRand = mulberry32(hashSeed(settings.seed, "label", state.segment, index))
     const word = words[index % words.length] ?? state.phrase
     const x = randomBetween(itemRand, state.width * 0.13, state.width * 0.88)

@@ -1,0 +1,88 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "page.tsx",
+      "source_location": "L1",
+      "id": "page",
+      "community": 0,
+      "norm_label": "page.tsx"
+    },
+    {
+      "label": "metadata",
+      "file_type": "code",
+      "source_file": "page.tsx",
+      "source_location": "L7",
+      "id": "page_metadata",
+      "community": 0,
+      "norm_label": "metadata"
+    },
+    {
+      "label": "KineticTypePage()",
+      "file_type": "code",
+      "source_file": "page.tsx",
+      "source_location": "L12",
+      "id": "page_kinetictypepage",
+      "community": 1,
+      "norm_label": "kinetictypepage()"
+    },
+    {
+      "label": "getAvailableKineticFonts()",
+      "file_type": "code",
+      "source_file": "page.tsx",
+      "source_location": "L16",
+      "id": "page_getavailablekineticfonts",
+      "community": 1,
+      "norm_label": "getavailablekineticfonts()"
+    }
+  ],
+  "links": [
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L16",
+      "weight": 1.0,
+      "source": "page",
+      "target": "page_getavailablekineticfonts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L12",
+      "weight": 1.0,
+      "source": "page",
+      "target": "page_kinetictypepage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "page",
+      "target": "page_metadata",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "page.tsx",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "page_kinetictypepage",
+      "target": "page_getavailablekineticfonts",
+      "confidence_score": 1.0
+    }
+  ],
+  "hyperedges": [],
+  "built_at_commit": "ffab07408fb427a5d2728254d34a3132b9a2fa58"
+}

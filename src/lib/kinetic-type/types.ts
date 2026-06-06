@@ -71,6 +71,7 @@ export type KineticFontOption = {
   label: string
   family: string
   filename?: string
+  filenameCandidates?: string[]
   source: "local" | "system"
   licenseNote: string
   fallback: string

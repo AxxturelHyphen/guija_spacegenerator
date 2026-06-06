@@ -6,7 +6,8 @@ export const KINETIC_FONT_OPTIONS: KineticFontOption[] = [
     id: "tt-bluescreens-medium",
     label: "TT BlueScreens - Medium",
     family: "KT TT BlueScreens Medium",
-    filename: "TT-Bluescreens-Medium.ttf",
+    filename: "TT-Bluescreens-Medium.otf",
+    filenameCandidates: ["TT-Bluescreens-Medium.otf", "TT-Bluescreens-Medium.ttf"],
     source: "local",
     licenseNote: "Commercial font. Add only if you have a valid license.",
     fallback: "Impact, 'Arial Narrow', system-ui, sans-serif",
@@ -24,7 +25,8 @@ export const KINETIC_FONT_OPTIONS: KineticFontOption[] = [
     id: "inter-medium",
     label: "Inter - Medium",
     family: "KT Inter Medium",
-    filename: "Inter-Medium.otf",
+    filename: "Inter-Medium.ttf",
+    filenameCandidates: ["Inter-Medium.ttf", "Inter-Medium.otf"],
     source: "local",
     licenseNote: "Open-source SIL OFL when downloaded from the official Inter project.",
     fallback: "Inter, system-ui, sans-serif",
@@ -51,7 +53,8 @@ export const KINETIC_FONT_OPTIONS: KineticFontOption[] = [
     id: "baseneue-condensedblack",
     label: "BaseNeue - CondensedBlack",
     family: "KT BaseNeue CondensedBlack",
-    filename: "BaseNeue-CondensedBlack.ttf",
+    filename: "BaseNeue-CondensedBlack.otf",
+    filenameCandidates: ["BaseNeue-CondensedBlack.otf", "BaseNeue-CondensedBlack.ttf"],
     source: "local",
     licenseNote: "Commercial font. Add only if you have a valid license.",
     fallback: "Impact, 'Arial Narrow', system-ui, sans-serif",
@@ -108,26 +111,30 @@ export async function loadKineticFonts(
       continue
     }
 
-    const url = `/fonts/kinetic/${font.filename}`
+    const filename = (font.filenameCandidates ?? [font.filename]).find(
+      (candidate): candidate is string => Boolean(candidate && availableFilenames.includes(candidate))
+    )
 
     try {
-      if (!availableFilenames.includes(font.filename)) {
+      if (!filename) {
         throw new Error("Font file is not present.")
       }
 
+      const url = `/fonts/kinetic/${filename}`
       const face = new FontFace(font.family, `url("${url}")`, {
         display: "swap",
       })
       const loaded = await face.load()
       document.fonts.add(loaded)
+      ensureKineticFontFace(font.family, url)
 
       results[font.id] = {
         id: font.id,
         available: true,
         label: font.label,
         family: font.family,
-        filename: font.filename,
-        message: `Loaded /fonts/kinetic/${font.filename}`,
+        filename,
+        message: `Loaded /fonts/kinetic/${filename}`,
       }
     } catch {
       results[font.id] = {
@@ -142,6 +149,22 @@ export async function loadKineticFonts(
   }
 
   return results
+}
+
+function ensureKineticFontFace(family: string, url: string) {
+  const id = "guija-kinetic-font-faces"
+  let style = document.getElementById(id) as HTMLStyleElement | null
+
+  if (!style) {
+    style = document.createElement("style")
+    style.id = id
+    document.head.appendChild(style)
+  }
+
+  const rule = `@font-face{font-family:"${family}";src:url("${url}");font-display:swap;}`
+  if (!style.textContent?.includes(rule)) {
+    style.textContent = `${style.textContent ?? ""}\n${rule}`
+  }
 }
 
 export function missingFontMessages(results: Record<string, KineticFontLoadResult>) {

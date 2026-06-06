@@ -1,0 +1,291 @@
+{
+  "communities": {
+    "0": [
+      "kinetic_type_draw",
+      "kinetic_type_draw_bar_colors",
+      "kinetic_type_draw_color_pairs",
+      "kinetic_type_draw_createscratchcanvas",
+      "kinetic_type_draw_drawbarsandlabels",
+      "kinetic_type_draw_drawcenteredscaledtext",
+      "kinetic_type_draw_drawframe",
+      "kinetic_type_draw_drawgiantcrop",
+      "kinetic_type_draw_drawglitchslices",
+      "kinetic_type_draw_drawmatchcuthuge",
+      "kinetic_type_draw_draworbithalo",
+      "kinetic_type_draw_drawoutlinefield",
+      "kinetic_type_draw_drawrepeatedgrid",
+      "kinetic_type_draw_drawribbonflag",
+      "kinetic_type_draw_drawroughcrash",
+      "kinetic_type_draw_drawsplitshutter",
+      "kinetic_type_draw_drawstarburstsnap",
+      "kinetic_type_draw_drawstate",
+      "kinetic_type_draw_drawtrackedtext",
+      "kinetic_type_draw_drawwirewave",
+      "kinetic_type_draw_fittedfontsize",
+      "kinetic_type_draw_measuredtrackedwidth",
+      "kinetic_type_draw_rendertextblock",
+      "kinetic_type_draw_ribbon_colors",
+      "kinetic_type_draw_scenefont",
+      "kinetic_type_draw_setfont",
+      "kinetic_type_draw_wrapcanvasx",
+      "kinetic_type_scenes_hashseed",
+      "kinetic_type_scenes_lerp",
+      "kinetic_type_scenes_mulberry32",
+      "kinetic_type_scenes_randombetween",
+      "kinetic_type_scenes_splittextlines"
+    ],
+    "1": [
+      "kinetic_type_export_panel",
+      "kinetic_type_export_panel_exportpanelprops",
+      "kinetic_type_export_panel_localpresetsection",
+      "kinetic_type_kinetic_type_canvas",
+      "kinetic_type_kinetic_type_canvas_rendercanvas",
+      "kinetic_type_types_exportprogress",
+      "lib_utils",
+      "lib_utils_cn",
+      "ui_button",
+      "ui_button_button",
+      "ui_button_buttonprops",
+      "ui_input",
+      "ui_input_input",
+      "ui_label",
+      "ui_label_label",
+      "ui_slider",
+      "ui_slider_slider",
+      "ui_slider_sliderprops",
+      "ui_switch",
+      "ui_switch_switch",
+      "ui_switch_switchprops",
+      "ui_textarea",
+      "ui_textarea_textarea"
+    ],
+    "2": [
+      "kinetic_type_export",
+      "kinetic_type_export_bytestoarraybuffer",
+      "kinetic_type_export_canvastoblob",
+      "kinetic_type_export_crc32",
+      "kinetic_type_export_crc_table",
+      "kinetic_type_export_createzipblob",
+      "kinetic_type_export_cropcanvastoalpha",
+      "kinetic_type_export_downloadblob",
+      "kinetic_type_export_escapehtml",
+      "kinetic_type_export_exportcurrentframe",
+      "kinetic_type_export_exportpngsequence",
+      "kinetic_type_export_exportwebmloop",
+      "kinetic_type_export_generatecomponentcode",
+      "kinetic_type_export_generatesvgsnippet",
+      "kinetic_type_export_getdosdatetime",
+      "kinetic_type_export_getwebmmimetype",
+      "kinetic_type_export_makecrctable",
+      "kinetic_type_export_renderframetocanvas",
+      "kinetic_type_export_sanitizecomponentname",
+      "kinetic_type_export_wait",
+      "kinetic_type_export_yieldtobrowser",
+      "kinetic_type_export_zipfile"
+    ],
+    "3": [
+      "kinetic_type_draw_createdrawstate",
+      "kinetic_type_scenes",
+      "kinetic_type_scenes_clamp",
+      "kinetic_type_scenes_currentphrase",
+      "kinetic_type_scenes_easeoutback",
+      "kinetic_type_scenes_easeoutcubic",
+      "kinetic_type_scenes_getscene",
+      "kinetic_type_scenes_segmentframes",
+      "kinetic_type_scenes_segmentindex",
+      "kinetic_type_scenes_segmentprogress",
+      "kinetic_type_scenes_shuffledpick",
+      "kinetic_type_scenes_splittextwords",
+      "kinetic_type_scenes_wrap"
+    ],
+    "4": [
+      "kinetic_type_kinetic_type_controls",
+      "kinetic_type_kinetic_type_controls_colorcontrol",
+      "kinetic_type_kinetic_type_controls_controlblock",
+      "kinetic_type_kinetic_type_controls_numbercontrol",
+      "kinetic_type_kinetic_type_controls_rangecontrol",
+      "kinetic_type_kinetic_type_controls_selectcontrol",
+      "kinetic_type_kinetic_type_controls_togglerow",
+      "kinetic_type_scenes_scenes",
+      "kinetic_type_types_kineticsettings"
+    ],
+    "5": [
+      "kinetic_type_presets",
+      "kinetic_type_presets_clampinteger",
+      "kinetic_type_presets_clampnumber",
+      "kinetic_type_presets_default_settings",
+      "kinetic_type_presets_loadsavedpresets",
+      "kinetic_type_presets_normalizesettings",
+      "kinetic_type_presets_parsesettingsjson",
+      "kinetic_type_presets_savepresetlist",
+      "kinetic_type_scenes_issceneid"
+    ],
+    "6": [
+      "kinetic_type_fonts",
+      "kinetic_type_fonts_fontstackforcanvas",
+      "kinetic_type_fonts_getfontoption",
+      "kinetic_type_fonts_loadkineticfonts",
+      "kinetic_type_fonts_missingfontmessages",
+      "kinetic_type_types_kineticfontloadresult",
+      "kinetic_type_types_kineticfontoption"
+    ],
+    "7": [
+      "kinetic_type_kinetic_type_tool",
+      "kinetic_type_kinetic_type_tool_kinetictypetool",
+      "kinetic_type_kinetic_type_tool_scenecolordefaults",
+      "kinetic_type_kinetic_type_tool_withaspectsize",
+      "kinetic_type_presets_settingstojson",
+      "kinetic_type_types_scene_ids"
+    ],
+    "8": [
+      "kinetic_type_types",
+      "kinetic_type_types_aspectratiomode",
+      "kinetic_type_types_kineticpreset",
+      "kinetic_type_types_savedkineticpreset",
+      "kinetic_type_types_scenedefinition",
+      "kinetic_type_types_sceneid"
+    ],
+    "9": [
+      "kinetic_type_page",
+      "kinetic_type_page_getavailablekineticfonts",
+      "kinetic_type_page_kinetictypepage",
+      "kinetic_type_page_metadata"
+    ],
+    "10": [
+      "app_layout",
+      "app_layout_metadata",
+      "app_layout_rootlayout"
+    ],
+    "11": [
+      "app_page",
+      "app_page_home"
+    ]
+  },
+  "cohesion": {
+    "0": 0.20766129032258066,
+    "1": 0.16600790513833993,
+    "2": 0.16883116883116883,
+    "3": 0.3333333333333333,
+    "4": 0.2222222222222222,
+    "5": 0.3611111111111111,
+    "6": 0.3333333333333333,
+    "7": 0.4,
+    "8": 0.3333333333333333,
+    "9": 0.6666666666666666,
+    "10": 0.6666666666666666,
+    "11": 1.0
+  },
+  "gods": [
+    {
+      "id": "kinetic_type_draw_drawframe",
+      "label": "drawFrame()",
+      "degree": 19
+    },
+    {
+      "id": "lib_utils_cn",
+      "label": "cn()",
+      "degree": 14
+    },
+    {
+      "id": "kinetic_type_draw_setfont",
+      "label": "setFont()",
+      "degree": 11
+    },
+    {
+      "id": "kinetic_type_draw_drawroughcrash",
+      "label": "drawRoughCrash()",
+      "degree": 10
+    },
+    {
+      "id": "kinetic_type_scenes_wrap",
+      "label": "wrap()",
+      "degree": 10
+    },
+    {
+      "id": "kinetic_type_scenes_hashseed",
+      "label": "hashSeed()",
+      "degree": 10
+    },
+    {
+      "id": "kinetic_type_scenes_mulberry32",
+      "label": "mulberry32()",
+      "degree": 10
+    },
+    {
+      "id": "kinetic_type_draw_createdrawstate",
+      "label": "createDrawState()",
+      "degree": 9
+    },
+    {
+      "id": "kinetic_type_draw_drawmatchcuthuge",
+      "label": "drawMatchCutHuge()",
+      "degree": 9
+    },
+    {
+      "id": "kinetic_type_scenes_splittextlines",
+      "label": "splitTextLines()",
+      "degree": 9
+    }
+  ],
+  "surprises": [
+    {
+      "source": "renderCanvas()",
+      "target": "drawFrame()",
+      "source_files": [
+        "components/tools/kinetic-type/kinetic-type-canvas.tsx",
+        "lib/kinetic-type/draw.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "connects across different repos/directories; bridges separate communities; peripheral node `renderCanvas()` unexpectedly reaches hub `drawFrame()`"
+    },
+    {
+      "source": "KineticTypeTool()",
+      "target": "settingsToJson()",
+      "source_files": [
+        "components/tools/kinetic-type/kinetic-type-tool.tsx",
+        "lib/kinetic-type/presets.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "connects across different repos/directories"
+    },
+    {
+      "source": "Button()",
+      "target": "cn()",
+      "source_files": [
+        "components/ui/button.tsx",
+        "lib/utils.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "connects across different repos/directories"
+    },
+    {
+      "source": "Input()",
+      "target": "cn()",
+      "source_files": [
+        "components/ui/input.tsx",
+        "lib/utils.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "connects across different repos/directories"
+    },
+    {
+      "source": "Label()",
+      "target": "cn()",
+      "source_files": [
+        "components/ui/label.tsx",
+        "lib/utils.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "connects across different repos/directories"
+    }
+  ],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}
